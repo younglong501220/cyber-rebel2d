@@ -12,6 +12,7 @@ import { UpgradeModal } from './components/UpgradeModal';
 import { GameMode, GameStats, PlayerProgression, WeaponType } from './types/game';
 import { loadProgression, saveProgression } from './game/upgrades';
 import { sound } from './utils/audio';
+import { isTouchDevice, mountVirtualPad } from './virtualPad';
 import {
   RotateCcw,
   Sparkles,
@@ -63,6 +64,8 @@ export default function App() {
   const [showMinimap, setShowMinimap] = useState<boolean>(true);
   const [isAlgorithmModalOpen, setIsAlgorithmModalOpen] = useState<boolean>(false);
   const [isUpgradeModalOpen, setIsUpgradeModalOpen] = useState<boolean>(false);
+  const modalOpenRef = useRef(false);
+  modalOpenRef.current = isAlgorithmModalOpen || isUpgradeModalOpen;
 
   // 初始化遊戲引擎
   useEffect(() => {
@@ -99,10 +102,32 @@ export default function App() {
     engine.setMode(gameMode);
     engine.showVisionCones = showVisionCones;
     engine.showMinimap = showMinimap;
+    engine.touchMode = isTouchDevice();
     engine.start();
     engineRef.current = engine;
 
+    // 手機虛擬搖桿：左邊移動，右邊射擊（自動瞄準）、衝刺、換武器、暫停
+    const unmountPad = mountVirtualPad({
+      buttons: [
+        { label: '射擊', sub: '自動瞄準', key: 'TouchFire', code: 'TouchFire', primary: true, color: 'rgba(220,38,38,.6)' },
+        { label: '衝刺', key: ' ', code: 'Space', color: 'rgba(0,160,140,.6)' },
+        { label: '換槍', key: 'WeaponNext', code: 'WeaponNext' },
+        { label: '暫停', key: 'p', code: 'KeyP' },
+      ],
+      visibleWhen: () => !engine.gameOver && !engine.isPaused && !modalOpenRef.current,
+    });
+
+    // 用鍵盤或觸控按鈕暫停時，同步畫面上的暫停選單
+    const syncPause = (e: KeyboardEvent) => {
+      if (e.key === 'p' || e.key === 'P' || e.key === 'Escape') {
+        setTimeout(() => setIsPaused(engine.isPaused), 0);
+      }
+    };
+    window.addEventListener('keydown', syncPause);
+
     return () => {
+      window.removeEventListener('keydown', syncPause);
+      unmountPad();
       engine.destroy();
     };
   }, []);
@@ -193,7 +218,7 @@ export default function App() {
   return (
     <div className="min-h-screen bg-[#07090e] text-slate-100 flex flex-col font-sans selection:bg-[#00ffcc] selection:text-black">
       {/* 頂部導航列 (Top Bar) */}
-      <header className="flex items-center justify-between px-6 py-3.5 border-b border-slate-800/80 bg-slate-950/70 backdrop-blur-md sticky top-0 z-30 flex-wrap gap-y-2">
+      <header data-lf="static" className="flex items-center justify-between px-6 py-3.5 border-b border-slate-800/80 bg-slate-950/70 backdrop-blur-md sticky top-0 z-30 flex-wrap gap-y-2">
         {/* 區塊 1: 品牌標誌 */}
         <div className="flex items-center gap-2 flex-wrap">
           <span className="text-lg font-bold tracking-tight text-[#00ffcc] font-mono">
@@ -272,6 +297,7 @@ export default function App() {
         {/* 遊戲視窗容器 */}
         <div
           ref={containerRef}
+          data-lf="frame"
           className="relative w-full max-w-[1000px] aspect-[1000/650] bg-[#0c1017] rounded-md overflow-hidden border border-[#00ffcc]/40 shadow-[0_0_40px_rgba(0,255,204,0.15)] flex items-center justify-center"
         >
           <canvas

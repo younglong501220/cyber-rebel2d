@@ -23,6 +23,8 @@ export class GameEngine {
   // Game state
   public isRunning = false;
   public isPaused = false;
+  /** 手機觸控模式：沒有滑鼠時，角色面向移動方向 */
+  public touchMode = false;
   public gameOver = false;
   public mode: GameMode = 'standard';
   public winKillTarget = 10;
@@ -212,6 +214,13 @@ export class GameEngine {
   private handleKeyDown = (e: KeyboardEvent) => {
     this.keys[e.key] = true;
 
+    // 手機觸控：切換到下一把武器
+    if (e.key === 'WeaponNext') {
+      const order: WeaponType[] = ['gauss', 'scatter', 'emp'];
+      const i = order.indexOf(this.player.activeWeapon);
+      this.switchWeapon(order[(i + 1) % order.length]);
+    }
+
     // 快捷切換武器 (1, 2, 3)
     if (e.key === '1') this.switchWeapon('gauss');
     if (e.key === '2') this.switchWeapon('scatter');
@@ -324,11 +333,37 @@ export class GameEngine {
 
     this.player.isExposed = false;
 
+    // 手機觸控：按住射擊鍵時自動瞄準最近的敵人
+    let aim = this.mousePos;
+    let firing = this.isMouseDown;
+    if (this.keys['TouchFire']) {
+      firing = true;
+      let best: Enemy | null = null;
+      let bestD = Infinity;
+      for (const en of this.enemies) {
+        const d = Math.hypot(en.x - this.player.x, en.y - this.player.y);
+        if (d < bestD) { bestD = d; best = en; }
+      }
+      aim = best
+        ? { x: best.x, y: best.y }
+        : { x: this.player.x + Math.cos(this.player.angle) * 100, y: this.player.y + Math.sin(this.player.angle) * 100 };
+      this.mousePos.x = aim.x;
+      this.mousePos.y = aim.y;
+    } else if (this.touchMode) {
+      const k = this.keys;
+      const mx = (k['ArrowRight'] || k['d'] ? 1 : 0) - (k['ArrowLeft'] || k['a'] ? 1 : 0);
+      const my = (k['ArrowDown'] || k['s'] ? 1 : 0) - (k['ArrowUp'] || k['w'] ? 1 : 0);
+      if (mx || my) {
+        this.mousePos.x = this.player.x + mx * 100;
+        this.mousePos.y = this.player.y + my * 100;
+      }
+    }
+
     // 更新玩家
     this.player.update(
       this.keys,
-      this.mousePos,
-      this.isMouseDown,
+      aim,
+      firing,
       this.virtualWidth,
       this.virtualHeight,
       this.buildings,
