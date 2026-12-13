@@ -20,8 +20,8 @@ export interface PadConfig {
   buttons: PadButton[];
   /** 只在這個函式回傳 true 時顯示（例如遊戲進行中），每 0.25 秒檢查一次 */
   visibleWhen?: () => boolean;
-  /** 搖桿推動的同時也送出這些鍵（例如需要「按住移動」的遊戲），可省略 */
-  bottomOffset?: number;
+  /** 離螢幕底部的距離（px）；也可給函式，例如避開底部導覽列 */
+  bottomOffset?: number | (() => number);
 }
 
 const ARROWS = {
@@ -44,7 +44,7 @@ export function isTouchDevice(): boolean {
 export function mountVirtualPad(cfg: PadConfig): () => void {
   if (!isTouchDevice() || typeof document === 'undefined') return () => {};
   const joy = cfg.joystick ?? ARROWS;
-  const bottom = cfg.bottomOffset ?? 16;
+  const bottomOf = () => (typeof cfg.bottomOffset === 'function' ? cfg.bottomOffset() : cfg.bottomOffset ?? 16);
 
   const root = document.createElement('div');
   root.className = 'vpad-root';
@@ -53,13 +53,13 @@ export function mountVirtualPad(cfg: PadConfig): () => void {
     .vpad-root{position:fixed;inset:0;pointer-events:none;z-index:2147482000;-webkit-user-select:none;user-select:none;
       -webkit-touch-callout:none;font-family:system-ui,-apple-system,"Noto Sans TC",sans-serif}
     .vpad-root.vpad-hidden{display:none}
-    .vpad-joy{position:absolute;left:max(16px,env(safe-area-inset-left));bottom:calc(${bottom}px + env(safe-area-inset-bottom));
+    .vpad-joy{position:absolute;left:max(16px,env(safe-area-inset-left));bottom:calc(var(--vpad-b,16px) + env(safe-area-inset-bottom));
       width:128px;height:128px;border-radius:50%;background:rgba(15,23,42,.35);border:2px solid rgba(255,255,255,.35);
       pointer-events:auto;touch-action:none}
     .vpad-knob{position:absolute;left:50%;top:50%;width:56px;height:56px;margin:-28px 0 0 -28px;border-radius:50%;
       background:rgba(255,255,255,.55);box-shadow:0 2px 8px rgba(0,0,0,.35);transition:transform .05s}
-    .vpad-btns{position:absolute;right:max(16px,env(safe-area-inset-right));bottom:calc(${bottom}px + env(safe-area-inset-bottom));
-      display:flex;flex-wrap:wrap-reverse;justify-content:flex-end;align-items:flex-end;gap:10px;max-width:200px;pointer-events:none}
+    .vpad-btns{position:absolute;right:max(16px,env(safe-area-inset-right));bottom:calc(var(--vpad-b,16px) + env(safe-area-inset-bottom));
+      display:flex;flex-wrap:wrap-reverse;justify-content:flex-end;align-items:flex-end;gap:10px;max-width:220px;pointer-events:none}
     .vpad-btn{pointer-events:auto;touch-action:none;width:60px;height:60px;border-radius:50%;border:2px solid rgba(255,255,255,.55);
       background:var(--c,rgba(30,41,59,.55));color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;
       font-weight:800;font-size:15px;line-height:1.05;box-shadow:0 3px 10px rgba(0,0,0,.35);padding:0}
@@ -154,16 +154,15 @@ export function mountVirtualPad(cfg: PadConfig): () => void {
   if (document.body) mount(); else document.addEventListener('DOMContentLoaded', mount);
 
   // 依遊戲狀態顯示／隱藏；隱藏時放開所有按鍵，避免卡鍵
-  let timer = 0;
-  if (cfg.visibleWhen) {
-    const check = () => {
-      const show = !!cfg.visibleWhen?.();
-      if (!show && !root.classList.contains('vpad-hidden')) releaseAll.forEach((f) => f());
-      root.classList.toggle('vpad-hidden', !show);
-    };
-    check();
-    timer = window.setInterval(check, 250);
-  }
+  const check = () => {
+    root.style.setProperty('--vpad-b', `${Math.max(0, bottomOf())}px`);
+    if (!cfg.visibleWhen) return;
+    const show = !!cfg.visibleWhen();
+    if (!show && !root.classList.contains('vpad-hidden')) releaseAll.forEach((f) => f());
+    root.classList.toggle('vpad-hidden', !show);
+  };
+  check();
+  const timer = window.setInterval(check, 250);
   const onBlur = () => releaseAll.forEach((f) => f());
   window.addEventListener('blur', onBlur);
 

@@ -174,7 +174,7 @@ export const GameHUD: React.FC<GameHUDProps> = ({
       </div>
 
       {/* 底部控制面板：武器切換與衝刺能量槽 */}
-      <div className="flex items-end justify-between pointer-events-auto">
+      <div className="cr-bottom flex items-end justify-between pointer-events-auto">
         {/* 戰術衝刺狀態 */}
         <div className="bg-slate-950/80 backdrop-blur-md px-3 py-2 border border-slate-800 rounded flex flex-col gap-1 w-44">
           <div className="flex justify-between items-center text-[11px]">

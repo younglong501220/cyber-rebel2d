@@ -1,1 +1,6 @@
 @import "tailwindcss";
+
+/* 手機（觸控小螢幕）：底部武器欄縮小置中，讓出左右兩側給虛擬搖桿與按鈕 */
+@media (pointer: coarse) and (max-height: 600px), (pointer: coarse) and (max-width: 700px) {
+  .cr-bottom { zoom: 0.5; justify-content: center; gap: 12px; }
+}

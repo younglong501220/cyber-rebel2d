@@ -109,9 +109,9 @@ export default function App() {
     // 手機虛擬搖桿：左邊移動，右邊射擊（自動瞄準）、衝刺、換武器、暫停
     const unmountPad = mountVirtualPad({
       buttons: [
-        { label: '射擊', sub: '自動瞄準', key: 'TouchFire', code: 'TouchFire', primary: true, color: 'rgba(220,38,38,.6)' },
-        { label: '衝刺', key: ' ', code: 'Space', color: 'rgba(0,160,140,.6)' },
         { label: '換槍', key: 'WeaponNext', code: 'WeaponNext' },
+        { label: '衝刺', key: ' ', code: 'Space', color: 'rgba(0,160,140,.6)' },
+        { label: '射擊', sub: '自動瞄準', key: 'TouchFire', code: 'TouchFire', primary: true, color: 'rgba(220,38,38,.6)' },
         { label: '暫停', key: 'p', code: 'KeyP' },
       ],
       visibleWhen: () => !engine.gameOver && !engine.isPaused && !modalOpenRef.current,
