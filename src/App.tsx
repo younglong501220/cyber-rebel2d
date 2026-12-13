@@ -193,9 +193,9 @@ export default function App() {
   return (
     <div className="min-h-screen bg-[#07090e] text-slate-100 flex flex-col font-sans selection:bg-[#00ffcc] selection:text-black">
       {/* 頂部導航列 (Top Bar) */}
-      <header className="flex items-center justify-between px-6 py-3.5 border-b border-slate-800/80 bg-slate-950/70 backdrop-blur-md sticky top-0 z-30">
+      <header className="flex items-center justify-between px-6 py-3.5 border-b border-slate-800/80 bg-slate-950/70 backdrop-blur-md sticky top-0 z-30 flex-wrap gap-y-2">
         {/* 區塊 1: 品牌標誌 */}
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 flex-wrap">
           <span className="text-lg font-bold tracking-tight text-[#00ffcc] font-mono">
             CYBER-REBEL
           </span>
@@ -205,7 +205,7 @@ export default function App() {
         </div>
 
         {/* 區塊 2: 模式選取切換 */}
-        <nav className="flex items-center gap-1 p-1 bg-slate-900 border border-slate-800 rounded-lg text-xs font-mono">
+        <nav className="flex items-center gap-1 p-1 bg-slate-900 border border-slate-800 rounded-lg text-xs font-mono flex-wrap">
           <button
             onClick={() => handleSelectMode('standard')}
             className={`flex items-center gap-1.5 px-3 py-1.5 rounded transition-colors whitespace-nowrap cursor-pointer ${
@@ -242,7 +242,7 @@ export default function App() {
         </nav>
 
         {/* 區塊 3: 功能按鍵與科技樹 */}
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 flex-wrap">
           <button
             onClick={() => setIsUpgradeModalOpen(true)}
             className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-mono font-bold text-amber-300 bg-amber-950/40 hover:bg-amber-900/40 border border-amber-500/40 rounded transition-colors cursor-pointer"

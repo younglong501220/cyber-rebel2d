@@ -65,7 +65,7 @@ export const GameHUD: React.FC<GameHUDProps> = ({
   return (
     <div className="pointer-events-none absolute inset-0 p-4 flex flex-col justify-between font-mono select-none">
       {/* 頂部狀態列 */}
-      <div className="flex items-center justify-between gap-4 pointer-events-auto">
+      <div className="flex items-center justify-between gap-4 pointer-events-auto flex-wrap gap-y-2">
         {/* 左側：生命值與隱蔽狀態 */}
         <div className="flex items-center gap-4 bg-slate-950/80 backdrop-blur-md px-3.5 py-2 border border-slate-800 rounded">
           <div className="flex items-center gap-2">
@@ -128,7 +128,7 @@ export const GameHUD: React.FC<GameHUDProps> = ({
         </div>
 
         {/* 右側：快速控制鈕與升級面板進入點 */}
-        <div className="flex items-center gap-1.5 bg-slate-950/80 backdrop-blur-md px-2 py-1.5 border border-slate-800 rounded">
+        <div className="flex items-center gap-1.5 bg-slate-950/80 backdrop-blur-md px-2 py-1.5 border border-slate-800 rounded flex-wrap">
           <button
             onClick={onOpenUpgradeModal}
             className="flex items-center gap-1 px-2.5 py-1 bg-amber-500/10 hover:bg-amber-500/20 text-amber-400 border border-amber-500/30 rounded text-xs transition-colors cursor-pointer mr-1"
@@ -204,7 +204,7 @@ export const GameHUD: React.FC<GameHUDProps> = ({
               <button
                 key={wId}
                 onClick={() => onSelectWeapon(wId)}
-                className={`flex items-center gap-2 px-3 py-1.5 rounded transition-all text-xs cursor-pointer ${
+                className={`flex items-center gap-2 px-2 sm:px-3 py-1.5 rounded transition-all text-xs cursor-pointer ${
                   isSelected
                     ? 'bg-slate-800/90 text-white border border-[#00ffcc] shadow-[0_0_10px_rgba(0,255,204,0.25)]'
                     : 'text-slate-400 hover:text-slate-200 hover:bg-slate-900/60 border border-transparent'
@@ -214,7 +214,7 @@ export const GameHUD: React.FC<GameHUDProps> = ({
                 {wId === 'gauss' && <Crosshair className="w-3.5 h-3.5" style={{ color: config.color }} />}
                 {wId === 'scatter' && <Zap className="w-3.5 h-3.5" style={{ color: config.color }} />}
                 {wId === 'emp' && <Radio className="w-3.5 h-3.5" style={{ color: config.color }} />}
-                <span>{config.name}</span>
+                <span className="hidden sm:inline">{config.name}</span>
               </button>
             );
           })}
